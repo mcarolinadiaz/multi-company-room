@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '@/lib/env';
+import type { Database } from './database.types';
 
 type SessionResult = { response: NextResponse; isAuthenticated: boolean };
 
@@ -8,7 +9,7 @@ type SessionResult = { response: NextResponse; isAuthenticated: boolean };
 export async function refreshSession(request: NextRequest): Promise<SessionResult> {
   let response = NextResponse.next({ request });
 
-  const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  const supabase = createServerClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {

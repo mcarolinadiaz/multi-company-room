@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write .",
-    "seed": "node --env-file=.env.local scripts/seed.mts",
+    "db:types": "supabase gen types --remote --schema public > src/lib/supabase/database.types.ts",
+    "seed":"node --env-file=.env.local scripts/seed.mts",
     "test": "node --env-file=.env.local --test tests/*.test.mts"
   },
   "dependencies": {
@@ -18,7 +19,8 @@
     "papaparse": "^5.7.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

@@ -1,3 +1,4 @@
 # Generados: no se formatean a mano.
 package-lock.json
 supabase/
+src/lib/supabase/database.types.ts
