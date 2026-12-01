@@ -19,10 +19,10 @@ const TEST_ROOM_PREFIX = 'Sala Prueba RLS';
 const EXCLUSION_VIOLATION = '23P01';
 
 const url = requireEnv('NEXT_PUBLIC_SUPABASE_URL');
-const anonKey = requireEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY');
+const publishableKey = requireEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY');
 const password = requireEnv('SEED_USER_PASSWORD');
 const noSession = { auth: { persistSession: false, autoRefreshToken: false } };
-const service = createClient(url, requireEnv('SUPABASE_SERVICE_ROLE_KEY'), noSession);
+const service = createClient(url, requireEnv('SUPABASE_SECRET_KEY'), noSession);
 
 type Company = { id: string; roomId: string; admin: SupabaseClient; collaborator: SupabaseClient };
 let A: Company;
@@ -53,11 +53,14 @@ describe('Aislamiento entre empresas', () => {
 
   test('cada admin ve solo su empresa en companies', async () => {
     const { data } = await A.admin.from('companies').select('id');
-    assert.deepEqual(data!.map((c) => c.id), [A.id]);
+    assert.deepEqual(
+      data!.map((c) => c.id),
+      [A.id],
+    );
   });
 
   test('sin sesión no se puede leer nada', async () => {
-    const anonymous = createClient(url, anonKey, noSession);
+    const anonymous = createClient(url, publishableKey, noSession);
     for (const table of ['companies', 'members', 'rooms', 'bookings']) {
       const { data, error } = await anonymous.from(table).select('*');
       assert.ok(error !== null || data!.length === 0, `anon leyó ${table}`);
@@ -88,7 +91,12 @@ describe('Escritura sobre otra empresa', () => {
 
   test('un admin no puede cancelar una reserva de otra empresa', async () => {
     const { data: target } = await service
-      .from('bookings').select('id').eq('company_id', B.id).eq('status', 'active').limit(1).single();
+      .from('bookings')
+      .select('id')
+      .eq('company_id', B.id)
+      .eq('status', 'active')
+      .limit(1)
+      .single();
     const { data } = await A.admin.from('bookings').update({ status: 'cancelled' }).eq('id', target!.id).select();
     assert.equal(data?.length ?? 0, 0);
     const { data: unchanged } = await service.from('bookings').select('status').eq('id', target!.id).single();
@@ -99,7 +107,10 @@ describe('Escritura sobre otra empresa', () => {
 describe('Roles', () => {
   test('el colaborador solo se ve a sí mismo en members', async () => {
     const { data } = await A.collaborator.from('members').select('email');
-    assert.deepEqual(data!.map((m) => m.email), ['colaborador@empresa-a.test']);
+    assert.deepEqual(
+      data!.map((m) => m.email),
+      ['colaborador@empresa-a.test'],
+    );
   });
 
   test('el colaborador solo ve sus propias reservas', async () => {
@@ -108,7 +119,11 @@ describe('Roles', () => {
   });
 
   test('el admin crea salas en su empresa; el colaborador no', async () => {
-    const created = await A.admin.from('rooms').insert({ name: `${TEST_ROOM_PREFIX} admin`, capacity: 4 }).select('company_id').single();
+    const created = await A.admin
+      .from('rooms')
+      .insert({ name: `${TEST_ROOM_PREFIX} admin`, capacity: 4 })
+      .select('company_id')
+      .single();
     assert.equal(created.error, null);
     assert.equal(created.data!.company_id, A.id);
 
@@ -128,7 +143,11 @@ describe('Roles', () => {
 
 describe('Reservas con historia', () => {
   test('crear, modificar y cancelar; la cancelada queda con fecha', async () => {
-    const created = await A.collaborator.from('bookings').insert({ room_id: A.roomId, ...slot(10) }).select().single();
+    const created = await A.collaborator
+      .from('bookings')
+      .insert({ room_id: A.roomId, ...slot(10) })
+      .select()
+      .single();
     assert.equal(created.error, null);
     assert.equal(created.data!.company_id, A.id);
     assert.equal(created.data!.member_id, collaboratorAMemberId);
@@ -137,7 +156,12 @@ describe('Reservas con historia', () => {
     const moved = await A.collaborator.from('bookings').update(slot(11)).eq('id', id).select().single();
     assert.equal(moved.error, null);
 
-    const cancelled = await A.collaborator.from('bookings').update({ status: 'cancelled' }).eq('id', id).select().single();
+    const cancelled = await A.collaborator
+      .from('bookings')
+      .update({ status: 'cancelled' })
+      .eq('id', id)
+      .select()
+      .single();
     assert.equal(cancelled.error, null);
     assert.equal(cancelled.data!.status, 'cancelled');
     assert.ok(cancelled.data!.cancelled_at, 'debe guardar la fecha de cancelación');
@@ -188,7 +212,10 @@ describe('Carga CSV atómica', () => {
     });
     assert.equal(error, null);
     assert.equal(data.ok, false);
-    assert.deepEqual(data.errors.map((e: { row: number }) => e.row), [2]);
+    assert.deepEqual(
+      data.errors.map((e: { row: number }) => e.row),
+      [2],
+    );
     assert.equal(await countMembers(A.id), before);
   });
 });
@@ -218,8 +245,13 @@ async function loadCompany(name: string, domain: string): Promise<Company> {
   const { data: company } = await service.from('companies').select('id').eq('name', name).single();
   assert.ok(company, `No existe "${name}": corré npm run seed`);
   const { data: room } = await service
-    .from('rooms').select('id').eq('company_id', company.id).not('name', 'like', `${TEST_ROOM_PREFIX}%`)
-    .order('name').limit(1).single();
+    .from('rooms')
+    .select('id')
+    .eq('company_id', company.id)
+    .not('name', 'like', `${TEST_ROOM_PREFIX}%`)
+    .order('name')
+    .limit(1)
+    .single();
   return {
     id: company.id,
     roomId: room!.id,
@@ -229,14 +261,17 @@ async function loadCompany(name: string, domain: string): Promise<Company> {
 }
 
 async function signIn(email: string): Promise<SupabaseClient> {
-  const client = createClient(url, anonKey, noSession);
+  const client = createClient(url, publishableKey, noSession);
   const { error } = await client.auth.signInWithPassword({ email, password });
   if (error) throw new Error(`No se pudo iniciar sesión como ${email}: ${error.message}`);
   return client;
 }
 
 async function countMembers(companyId: string): Promise<number> {
-  const { count } = await service.from('members').select('id', { count: 'exact', head: true }).eq('company_id', companyId);
+  const { count } = await service
+    .from('members')
+    .select('id', { count: 'exact', head: true })
+    .eq('company_id', companyId);
   return count ?? 0;
 }
 

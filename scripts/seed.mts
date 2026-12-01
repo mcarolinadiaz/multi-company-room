@@ -44,7 +44,14 @@ const COMPANIES: CompanySeed[] = [
     admin: { name: 'Beatriz Bravo', area: 'Dirección' },
     collaborator: { name: 'Daniel Duarte', area: 'Operaciones' },
     others: [
-      ...people('Operaciones', ['Mónica Torres', 'Felipe Guzmán', 'Natalia Rojas', 'Sebastián Cruz', 'Isabel Molina', 'Pablo Andrade']),
+      ...people('Operaciones', [
+        'Mónica Torres',
+        'Felipe Guzmán',
+        'Natalia Rojas',
+        'Sebastián Cruz',
+        'Isabel Molina',
+        'Pablo Andrade',
+      ]),
       ...people('Comercial', ['Renata Vargas', 'Esteban Flores', 'Lorena Mejía', 'Iván Carrasco', 'Daniela Suárez']),
       ...people('RRHH', ['Patricia Lara', 'Mauricio Ponce']),
     ],
@@ -65,7 +72,7 @@ const RANDOM_SEED = 42;
 const INSERT_CHUNK = 500;
 const DAY_MS = 86_400_000;
 
-const supabase = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+const supabase = createClient(requireEnv('NEXT_PUBLIC_SUPABASE_URL'), requireEnv('SUPABASE_SECRET_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 const password = requireEnv('SEED_USER_PASSWORD');
@@ -81,7 +88,13 @@ for (const { domain } of COMPANIES) console.log(`  admin@${domain}  ·  colabora
 
 async function reset(): Promise<void> {
   const companies = ok(
-    await supabase.from('companies').select('id').in('name', COMPANIES.map((c) => c.name)),
+    await supabase
+      .from('companies')
+      .select('id')
+      .in(
+        'name',
+        COMPANIES.map((c) => c.name),
+      ),
     'Buscar empresas anteriores',
   );
   const ids = companies.map((c) => c.id as string);
@@ -121,12 +134,18 @@ async function seedCompany(seed: CompanySeed, random: () => number): Promise<voi
     })),
   ];
   const members = ok(
-    await supabase.from('members').insert(rows.map((r) => ({ ...r, company_id: company.id }))).select('id'),
+    await supabase
+      .from('members')
+      .insert(rows.map((r) => ({ ...r, company_id: company.id })))
+      .select('id'),
     'Crear personas',
   );
 
   const rooms = ok(
-    await supabase.from('rooms').insert(seed.rooms.map((r) => ({ ...r, company_id: company.id }))).select('id'),
+    await supabase
+      .from('rooms')
+      .insert(seed.rooms.map((r) => ({ ...r, company_id: company.id })))
+      .select('id'),
     'Crear salas',
   );
 
