@@ -1,6 +1,7 @@
 /** Resultado que una Server Action devuelve al formulario vía useActionState. */
 export type FormState = {
   error?: string;
+  success?: string;
   /** Lo que se había escrito, para volver a mostrarlo: React 19 vacía el formulario después de cada envío. */
   values?: Record<string, string>;
 };

@@ -9,10 +9,11 @@
     "lint": "eslint",
     "format": "prettier --write .",
     "db:types": "supabase gen types --remote --schema public > src/lib/supabase/database.types.ts",
-    "seed":"node --env-file=.env.local scripts/seed.mts",
+    "seed": "node --env-file=.env.local scripts/seed.mts",
     "test": "node --env-file=.env.local --test tests/*.test.mts"
   },
   "dependencies": {
+    "@daypicker/react": "^10.0.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "next": "16.4.6",
@@ -20,6 +21,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "sonner": "^2.0.8",
     "zod": "^4.6.7"
   },
   "devDependencies": {

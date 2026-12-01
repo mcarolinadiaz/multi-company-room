@@ -1,12 +1,17 @@
 import type { Metadata } from 'next';
+import { FormCard } from '@/components/ui/form-card';
 import { PageHeader } from '@/components/ui/page-header';
 import { Pagination } from '@/components/ui/pagination';
+import { createBooking } from '@/features/bookings/actions';
+import { BookingForm } from '@/features/bookings/booking-form';
 import { BookingsTable } from '@/features/bookings/bookings-table';
 import { BOOKINGS_PAGE_SIZE } from '@/features/bookings/constants';
 import { listBookings } from '@/features/bookings/queries';
 import { bookingsHref, parsePage } from '@/features/bookings/search-params';
+import { listRooms } from '@/features/rooms/queries';
 import { requireMember } from '@/lib/auth';
 import { BOOKINGS_TITLES, ROLES } from '@/lib/constants';
+import { utcToZoned } from '@/lib/dates';
 
 export async function generateMetadata(): Promise<Metadata> {
   const member = await requireMember();
@@ -17,20 +22,30 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function BookingsPage({ searchParams }: PageProps<'/reservas'>) {
   const member = await requireMember();
   const page = parsePage(await searchParams);
-  const { bookings, total } = await listBookings(page);
+  const [{ bookings, total }, rooms] = await Promise.all([listBookings(page), listRooms()]);
   const isAdmin = member.role === ROLES.admin;
+  const now = new Date();
 
   return (
     <>
       <PageHeader
         title={BOOKINGS_TITLES[member.role]}
-        description={isAdmin ? 'Todas las reservas de tu empresa.' : 'Las salas que reservaste.'}
+        description={isAdmin ? 'Todas las reservas de la empresa.' : 'Reservas propias.'}
       />
+      <FormCard title="Nueva reserva">
+        <BookingForm
+          action={createBooking}
+          rooms={rooms}
+          minDate={utcToZoned(now, member.timeZone).date}
+          submitLabel="Reservar"
+          pendingLabel="Reservando…"
+        />
+      </FormCard>
       <BookingsTable
         bookings={bookings}
         timeZone={member.timeZone}
         showMember={isAdmin}
-        now={new Date()}
+        now={now}
         footer={
           total > 0 && <Pagination page={page} pageSize={BOOKINGS_PAGE_SIZE} total={total} hrefFor={bookingsHref} />
         }

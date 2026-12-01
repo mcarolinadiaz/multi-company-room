@@ -7,9 +7,9 @@ import { formError, getText, type FormState } from '@/lib/form';
 import { LOGIN_FIELDS } from './constants';
 
 const MESSAGES = {
-  missingCredentials: 'Ingresá tu correo y tu contraseña.',
+  missingCredentials: 'El correo y la contraseña son obligatorios.',
   invalidCredentials: 'Correo o contraseña incorrectos.',
-  noCompany: 'Tu cuenta no pertenece a ninguna empresa.',
+  noCompany: 'La cuenta no está asociada a ninguna empresa.',
 } as const;
 
 export async function signIn(_state: FormState, formData: FormData): Promise<FormState> {

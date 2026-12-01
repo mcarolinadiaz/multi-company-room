@@ -57,6 +57,12 @@ export function formatDate(instant: Date, timeZone: string): string {
   );
 }
 
+/** «2026-12-15» → «15/12/2026»: una fecha sin hora, que no pasa por zonas horarias. */
+export function formatIsoDate(isoDate: string): string {
+  const [year, month, day] = isoDate.split('-');
+  return `${day}/${month}/${year}`;
+}
+
 /** «14:30» */
 export function formatTime(instant: Date, timeZone: string): string {
   return new Intl.DateTimeFormat(LOCALE, { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(

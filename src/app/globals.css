@@ -33,6 +33,12 @@
     @apply h-11 w-full rounded-[10px] border border-field bg-surface px-3 text-sm text-ink focus:border-accent focus:ring-3 focus:ring-accent/20 focus:outline-hidden aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/20;
   }
 
+  /* Flecha propia: queda a la misma distancia del borde (0.75rem, el px-3 del .input) que el texto. */
+  select.input {
+    @apply appearance-none bg-size-[1rem] bg-position-[right_0.75rem_center] bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b6478' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+  }
+
   .btn {
     @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-field bg-surface px-4.5 text-sm font-medium whitespace-nowrap text-ink disabled:cursor-not-allowed disabled:opacity-60;
   }

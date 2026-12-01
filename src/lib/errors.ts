@@ -5,19 +5,19 @@ const RAISED_BY_APP = 'P0001';
 
 // Por nombre de restricción: Postgres lo incluye en el texto del error.
 const CONSTRAINT_MESSAGES: Record<string, string> = {
-  bookings_valid_range: 'El fin tiene que ser posterior al inicio, y una reserva puede durar hasta 12 horas.',
+  bookings_valid_range: 'La reserva debe durar entre 15 minutos y 12 horas.',
 };
 
 // Por código SQLSTATE, cuando no hay un mensaje más específico.
 const CODE_MESSAGES: Record<string, string> = {
   '23P01': 'La sala ya está ocupada en ese horario.', // exclusion_violation: bookings_no_overlap
-  '23503': 'La sala elegida no existe en tu empresa.', // foreign_key_violation: FK compuestas por empresa
+  '23503': 'La sala seleccionada no pertenece a la empresa.', // foreign_key_violation: FK compuestas por empresa
   '23505': 'Ya existe un registro con esos datos.', // unique_violation
-  '23514': 'Algún dato no cumple las reglas. Revisalo e intentá de nuevo.', // check_violation
-  '42501': 'No tenés permiso para hacer esta acción.', // insufficient_privilege: GRANT o RLS
+  '23514': 'Uno o más datos no cumplen las reglas.', // check_violation
+  '42501': 'Permiso insuficiente para realizar esta acción.', // insufficient_privilege: GRANT o RLS
 };
 
-const FALLBACK_MESSAGE = 'No pudimos guardar los cambios. Intentá de nuevo.';
+const FALLBACK_MESSAGE = 'No se pudieron guardar los cambios.';
 
 /** Traduce un error de Supabase a un mensaje para el usuario, sin exponer detalles internos. */
 export function toUserMessage(error: Pick<PostgrestError, 'code' | 'message'>): string {

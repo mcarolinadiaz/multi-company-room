@@ -1,67 +1,32 @@
 'use client';
 
-import { useState, type InputEvent, type InputHTMLAttributes, type SyntheticEvent } from 'react';
+import { useState, type InputHTMLAttributes } from 'react';
+import { FieldShell } from './field-shell';
 import { Icon } from './icon';
+import { useFieldValidation } from './use-field-validation';
 
-type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
+// onInvalid y onInput los maneja la validación del campo.
+type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'onInvalid' | 'onInput'> & {
   label: string;
   name: string;
 };
 
-/** Traduce el error que detectó el navegador (required, type, min, max) a un mensaje en español. */
-function getValidationMessage(input: HTMLInputElement): string {
-  const { validity } = input;
-  if (validity.valueMissing) return 'Completá este campo.';
-  if (validity.typeMismatch && input.type === 'email') return 'Ingresá un correo válido, por ejemplo nombre@empresa.com.';
-  if (validity.rangeUnderflow) return `El valor mínimo es ${input.min}.`;
-  if (validity.rangeOverflow) return `El valor máximo es ${input.max}.`;
-  return 'Revisá este campo.';
-}
-
-/**
- * Etiqueta + input + mensaje de error. El id sale del name para asociar el label sin repetirlo.
- * Usa la validación del navegador, pero reemplaza su cartel por un mensaje propio debajo del campo.
- * Si es de tipo password, agrega el botón para mostrar u ocultar lo escrito.
- */
-export function Field({ label, name, type, onInvalid, onInput, ...inputProps }: FieldProps) {
-  const [error, setError] = useState('');
+/** Etiqueta + input + mensaje de error. Si es de tipo password, agrega el botón para mostrar u ocultar lo escrito. */
+export function Field({ label, name, type, ...inputProps }: FieldProps) {
+  const { error, errorId, controlProps, handleInvalid, revalidate } = useFieldValidation();
   const [revealed, setRevealed] = useState(false);
-  const errorId = `${name}-error`;
   const isPassword = type === 'password';
 
-  function handleInvalid(event: SyntheticEvent<HTMLInputElement>) {
-    event.preventDefault(); // Oculta el cartel del navegador, que sale en el idioma del sistema.
-    const input = event.currentTarget;
-    setError(getValidationMessage(input));
-    // Al cancelar el cartel, el navegador tampoco enfoca el campo: se enfoca el primero con error.
-    if (input.form?.querySelector(':is(input, select, textarea):invalid') === input) input.focus();
-    onInvalid?.(event);
-  }
-
-  function handleInput(event: InputEvent<HTMLInputElement>) {
-    // Solo revalida si ya había un error, para no marcar el campo mientras se escribe por primera vez.
-    if (error) {
-      const input = event.currentTarget;
-      setError(input.validity.valid ? '' : getValidationMessage(input));
-    }
-    onInput?.(event);
-  }
-
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={name} className="text-[13px] font-medium text-ink/80">
-        {label}
-      </label>
+    <FieldShell label={label} controlId={controlProps.id} error={error} errorId={errorId}>
       <div className="relative">
         <input
-          id={name}
           name={name}
           type={isPassword && revealed ? 'text' : type}
           className={isPassword ? 'input pr-11' : 'input'}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
           onInvalid={handleInvalid}
-          onInput={handleInput}
+          onInput={(event) => revalidate(event.currentTarget)}
+          {...controlProps}
           {...inputProps}
         />
         {isPassword && (
@@ -76,11 +41,6 @@ export function Field({ label, name, type, onInvalid, onInput, ...inputProps }: 
           </button>
         )}
       </div>
-      {error && (
-        <p id={errorId} className="text-xs text-danger">
-          {error}
-        </p>
-      )}
-    </div>
+    </FieldShell>
   );
 }

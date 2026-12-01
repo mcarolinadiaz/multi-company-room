@@ -12,10 +12,11 @@ export default async function LoginPage() {
 
   return (
     <main className="flex min-h-dvh items-center justify-center px-4">
-      <LoginForm>
+      <section className="card w-full max-w-sm">
         <h1 className="text-2xl font-semibold">{APP_NAME}</h1>
         <p className="mt-1 mb-6 text-sm text-muted">Ingresá con tu cuenta corporativa.</p>
-      </LoginForm>
+        <LoginForm />
+      </section>
     </main>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Space_Grotesk } from 'next/font/google';
+import { Toaster } from 'sonner';
 import { APP_NAME } from '@/lib/constants';
 import './globals.css';
 
@@ -21,7 +22,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="es" className={`${inter.variable} ${spaceGrotesk.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Avisos flotantes con el resultado de las acciones (withToast). */}
+        <Toaster position="top-right" richColors closeButton toastOptions={{ className: 'font-sans' }} />
+      </body>
     </html>
   );
 }
