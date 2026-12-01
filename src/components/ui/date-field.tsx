@@ -21,7 +21,8 @@ const CALENDAR_CLASSES: Partial<ClassNames> = {
   month_caption: 'flex h-9 items-center px-2',
   caption_label: 'text-sm font-medium text-ink capitalize',
   nav: 'absolute top-0 right-0 flex',
-  button_previous: 'flex size-9 cursor-pointer items-center justify-center rounded-md hover:bg-canvas disabled:opacity-30',
+  button_previous:
+    'flex size-9 cursor-pointer items-center justify-center rounded-md hover:bg-canvas disabled:opacity-30',
   button_next: 'flex size-9 cursor-pointer items-center justify-center rounded-md hover:bg-canvas disabled:opacity-30',
   chevron: 'size-4 fill-muted',
   month_grid: 'mt-1 w-full border-collapse',

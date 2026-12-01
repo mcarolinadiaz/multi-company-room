@@ -9,7 +9,8 @@ function getValidationMessage(control: FormControl): string {
   if (control instanceof HTMLInputElement) {
     if (validity.typeMismatch && control.type === 'email') return 'Formato de correo inválido.';
     if (validity.rangeUnderflow) return `El valor mínimo es ${control.min}.`;
-    if (validity.rangeOverflow) return `El valor máximo es ${control.max}.`;  }
+    if (validity.rangeOverflow) return `El valor máximo es ${control.max}.`;
+  }
   return 'Valor inválido.';
 }
 

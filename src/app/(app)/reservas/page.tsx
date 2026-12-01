@@ -25,6 +25,7 @@ export default async function BookingsPage({ searchParams }: PageProps<'/reserva
   const [{ bookings, total }, rooms] = await Promise.all([listBookings(page), listRooms()]);
   const isAdmin = member.role === ROLES.admin;
   const now = new Date();
+  const minDate = utcToZoned(now, member.timeZone).date;
 
   return (
     <>
@@ -36,7 +37,7 @@ export default async function BookingsPage({ searchParams }: PageProps<'/reserva
         <BookingForm
           action={createBooking}
           rooms={rooms}
-          minDate={utcToZoned(now, member.timeZone).date}
+          minDate={minDate}
           submitLabel="Reservar"
           pendingLabel="Reservando…"
         />
@@ -46,6 +47,8 @@ export default async function BookingsPage({ searchParams }: PageProps<'/reserva
         timeZone={member.timeZone}
         showMember={isAdmin}
         now={now}
+        rooms={rooms}
+        minDate={minDate}
         footer={
           total > 0 && <Pagination page={page} pageSize={BOOKINGS_PAGE_SIZE} total={total} hrefFor={bookingsHref} />
         }

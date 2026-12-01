@@ -47,6 +47,10 @@
     @apply border-accent bg-accent text-white;
   }
 
+  .btn-danger {
+    @apply border-danger bg-danger text-white;
+  }
+
   .nav-link {
     @apply flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-sidebar-text hover:text-white;
   }

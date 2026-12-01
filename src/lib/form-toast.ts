@@ -3,6 +3,16 @@ import type { FormState } from './form';
 
 type FormAction = (state: FormState, formData: FormData) => Promise<FormState>;
 
+type ToastOptions = {
+  /**
+   * 'inline': el error no va en un aviso flotante sino que lo muestra el formulario. Se usa dentro de los
+   * modales: un <dialog> modal queda por encima de todo y taparía el aviso.
+   */
+  errors?: 'toast' | 'inline';
+  /** Se llama cuando la acción sale bien; por ejemplo, para cerrar el modal. */
+  onSuccess?: () => void;
+};
+
 // Los errores duran más que el éxito (4 s por defecto) para dar tiempo a leerlos; con el mouse encima no se cierran.
 const ERROR_DURATION_MS = 8000;
 
@@ -11,12 +21,16 @@ const ERROR_DURATION_MS = 8000;
  * Al enviar se cierran los avisos anteriores: un error viejo no sigue en pantalla si el nuevo intento sale bien.
  * El id evita apilar el mismo mensaje si se envía varias veces seguidas.
  */
-export function withToast(action: FormAction): FormAction {
+export function withToast(action: FormAction, { errors = 'toast', onSuccess }: ToastOptions = {}): FormAction {
   return async (state, formData) => {
     toast.dismiss();
     const result = await action(state, formData);
-    if (result.error) toast.error(result.error, { id: result.error, duration: ERROR_DURATION_MS });
-    else if (result.success) toast.success(result.success, { id: result.success });
+    if (result.error && errors === 'toast')
+      toast.error(result.error, { id: result.error, duration: ERROR_DURATION_MS });
+    if (result.success) {
+      toast.success(result.success, { id: result.success });
+      onSuccess?.();
+    }
     return result;
   };
 }
