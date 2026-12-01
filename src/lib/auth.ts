@@ -2,23 +2,18 @@ import 'server-only';
 import { cache } from 'react';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { ROLES, ROUTES, type Role } from '@/lib/constants';
+import { BOOKINGS_TITLES, ROLES, ROUTES, type Role } from '@/lib/constants';
 
 export type CurrentMember = {
   id: string;
   fullName: string;
   role: Role;
   companyName: string;
+  /** Zona horaria IANA de la empresa (p. ej. America/Guayaquil): define fechas y horarios en pantalla. */
+  timeZone: string;
 };
 
-type MemberRow = {
-  id: string;
-  full_name: string;
-  role: Role;
-  company: { name: string };
-};
-
-const MEMBER_COLUMNS = 'id, full_name, role, company:companies(name)';
+const MEMBER_COLUMNS = 'id, full_name, role, company:companies(name, timezone)';
 
 /**
  * Persona logueada, o null si no hay sesión o la cuenta no está enlazada a
@@ -32,7 +27,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
   const userId = auth?.claims.sub;
   if (!userId) return null;
 
-  const { data } = await supabase.from('members').select(MEMBER_COLUMNS).eq('user_id', userId).maybeSingle<MemberRow>();
+  const { data } = await supabase.from('members').select(MEMBER_COLUMNS).eq('user_id', userId).maybeSingle();
   if (!data) return null;
 
   return {
@@ -40,6 +35,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
     fullName: data.full_name,
     role: data.role,
     companyName: data.company.name,
+    timeZone: data.company.timezone,
   };
 });
 
@@ -48,7 +44,7 @@ export type HomeLink = { href: string; label: string };
 /** Pantalla de inicio que le corresponde a cada uno. Los dos roles empiezan en reservas. */
 export function homeFor(member: CurrentMember | null): HomeLink {
   if (!member) return { href: ROUTES.login, label: 'Ingresar' };
-  return { href: ROUTES.bookings, label: member.role === ROLES.admin ? 'Reservas' : 'Mis reservas' };
+  return { href: ROUTES.bookings, label: BOOKINGS_TITLES[member.role] };
 }
 
 /**

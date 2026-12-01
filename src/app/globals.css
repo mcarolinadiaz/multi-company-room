@@ -30,11 +30,11 @@
 
   /* Foco en índigo; con error (aria-invalid, lo pone Field), borde y foco en rojo. */
   .input {
-    @apply h-11 w-full rounded-[10px] border border-field bg-surface px-3 text-sm text-ink focus:border-accent focus:ring-3 focus:ring-accent/20 focus:outline-hidden aria-[invalid=true]:border-danger aria-[invalid=true]:focus:border-danger aria-[invalid=true]:focus:ring-danger/20;
+    @apply h-11 w-full rounded-[10px] border border-field bg-surface px-3 text-sm text-ink focus:border-accent focus:ring-3 focus:ring-accent/20 focus:outline-hidden aria-invalid:border-danger aria-invalid:focus:border-danger aria-invalid:focus:ring-danger/20;
   }
 
   .btn {
-    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-field bg-surface px-[18px] text-sm font-medium whitespace-nowrap text-ink disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-field bg-surface px-4.5 text-sm font-medium whitespace-nowrap text-ink disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .btn-primary {
@@ -45,8 +45,48 @@
     @apply flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-sidebar-text hover:text-white;
   }
 
+  /*
+   * Scroll de las grillas: barra fina y redondeada, sin flechas, que empieza debajo de los encabezados fijos.
+   * scrollbar-width y scrollbar-color (el estándar) no permiten redondear ni correr la barra, así que se usa
+   * ::-webkit-scrollbar (Chrome, Edge, Safari). Firefox no lo tiene: ahí queda la barra fina estándar.
+   */
+  .table-scroll::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  .table-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .table-scroll::-webkit-scrollbar-track:vertical {
+    margin-top: 2.75rem; /* alto de los encabezados (py-3 + text-sm): la barra no los tapa */
+    margin-bottom: 12px; /* deja libre la esquina redondeada de la tarjeta */
+  }
+  .table-scroll::-webkit-scrollbar-track:horizontal {
+    margin-inline: 12px;
+  }
+  .table-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid transparent; /* separa la barra del borde */
+    border-radius: 9999px;
+    background: var(--color-field) padding-box;
+  }
+  .table-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-muted);
+  }
+  .table-scroll::-webkit-scrollbar-button,
+  .table-scroll::-webkit-scrollbar-corner {
+    display: none;
+  }
+
   .nav-link-active {
     @apply bg-white/12 text-white;
+  }
+}
+
+/* Va aparte: en Chrome, scrollbar-width y scrollbar-color anulan los estilos ::-webkit-scrollbar de arriba. */
+@supports not selector(::-webkit-scrollbar) {
+  .table-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-field) transparent;
   }
 }
 

@@ -22,3 +22,9 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: 'Administrador',
   collaborator: 'Colaborador',
 };
+
+// Misma pantalla para los dos roles; cambia el título porque el colaborador solo ve las suyas.
+export const BOOKINGS_TITLES: Record<Role, string> = {
+  admin: 'Reservas',
+  collaborator: 'Mis reservas',
+};
