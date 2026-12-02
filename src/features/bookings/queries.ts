@@ -1,6 +1,7 @@
 import 'server-only';
 import { createClient } from '@/lib/supabase/server';
-import { BOOKINGS_PAGE_SIZE, type BookingStatus } from './constants';
+import { pageRange } from '@/lib/pagination';
+import type { BookingStatus } from './constants';
 
 export type BookingListItem = {
   id: string;
@@ -21,14 +22,13 @@ const LIST_COLUMNS = 'id, room_id, starts_at, ends_at, status, room:rooms(name),
  */
 export async function listBookings(page: number) {
   const supabase = await createClient();
-  const from = (page - 1) * BOOKINGS_PAGE_SIZE;
 
   const { data, count, error } = await supabase
     .from('bookings')
     .select(LIST_COLUMNS, { count: 'exact' })
     .order('starts_at', { ascending: false })
     .order('id') // Desempate estable: la misma fila no aparece en dos páginas.
-    .range(from, from + BOOKINGS_PAGE_SIZE - 1);
+    .range(...pageRange(page));
 
   if (error) throw new Error('No se pudieron cargar las reservas', { cause: error });
 

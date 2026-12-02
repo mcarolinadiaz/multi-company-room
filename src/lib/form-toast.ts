@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import type { FormState } from './form';
 
-type FormAction = (state: FormState, formData: FormData) => Promise<FormState>;
+type FormAction<State extends FormState> = (state: State, formData: FormData) => Promise<State>;
 
 type ToastOptions = {
   /**
@@ -21,7 +21,10 @@ const ERROR_DURATION_MS = 8000;
  * Al enviar se cierran los avisos anteriores: un error viejo no sigue en pantalla si el nuevo intento sale bien.
  * El id evita apilar el mismo mensaje si se envía varias veces seguidas.
  */
-export function withToast(action: FormAction, { errors = 'toast', onSuccess }: ToastOptions = {}): FormAction {
+export function withToast<State extends FormState>(
+  action: FormAction<State>,
+  { errors = 'toast', onSuccess }: ToastOptions = {},
+): FormAction<State> {
   return async (state, formData) => {
     toast.dismiss();
     const result = await action(state, formData);

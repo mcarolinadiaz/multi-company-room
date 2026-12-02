@@ -5,6 +5,7 @@ const TONE_CLASSES = {
   success: 'bg-success-soft text-success',
   neutral: 'bg-line text-muted',
   danger: 'bg-danger-soft text-danger',
+  accent: 'bg-accent/10 text-accent-strong',
 } as const;
 
 export type BadgeTone = keyof typeof TONE_CLASSES;

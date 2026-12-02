@@ -5,13 +5,12 @@ import { Pagination } from '@/components/ui/pagination';
 import { createBooking } from '@/features/bookings/actions';
 import { BookingForm } from '@/features/bookings/booking-form';
 import { BookingsTable } from '@/features/bookings/bookings-table';
-import { BOOKINGS_PAGE_SIZE } from '@/features/bookings/constants';
 import { listBookings } from '@/features/bookings/queries';
-import { bookingsHref, parsePage } from '@/features/bookings/search-params';
 import { listRooms } from '@/features/rooms/queries';
 import { requireMember } from '@/lib/auth';
-import { BOOKINGS_TITLES, ROLES } from '@/lib/constants';
+import { BOOKINGS_TITLES, ROLES, ROUTES } from '@/lib/constants';
 import { utcToZoned } from '@/lib/dates';
+import { PAGE_SIZE, pageHref, parsePage } from '@/lib/pagination';
 
 export async function generateMetadata(): Promise<Metadata> {
   const member = await requireMember();
@@ -50,7 +49,14 @@ export default async function BookingsPage({ searchParams }: PageProps<'/reserva
         rooms={rooms}
         minDate={minDate}
         footer={
-          total > 0 && <Pagination page={page} pageSize={BOOKINGS_PAGE_SIZE} total={total} hrefFor={bookingsHref} />
+          total > 0 && (
+            <Pagination
+              page={page}
+              pageSize={PAGE_SIZE}
+              total={total}
+              hrefFor={(target) => pageHref(ROUTES.bookings, target)}
+            />
+          )
         }
       />
     </>

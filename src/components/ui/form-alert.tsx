@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 
-/** Error de un formulario dentro de un modal, donde los avisos flotantes quedarían tapados. */
+/** Error que se muestra dentro del formulario: en un modal (taparía el aviso flotante) o con una lista de errores. */
 export function FormAlert({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-[10px] bg-danger-soft px-3 py-2 text-sm text-danger">
+    <div role="alert" className="rounded-[10px] bg-danger-soft px-3 py-2 text-sm text-danger">
       {children}
-    </p>
+    </div>
   );
 }
