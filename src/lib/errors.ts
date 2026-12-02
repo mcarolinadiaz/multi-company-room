@@ -6,6 +6,7 @@ const RAISED_BY_APP = 'P0001';
 // Por nombre de restricción: Postgres lo incluye en el texto del error.
 const CONSTRAINT_MESSAGES: Record<string, string> = {
   bookings_valid_range: 'La reserva debe durar entre 15 minutos y 12 horas.',
+  rooms_company_id_name_key: 'Ya existe una sala con ese nombre.',
 };
 
 // Por código SQLSTATE, cuando no hay un mensaje más específico.
