@@ -5,7 +5,7 @@
  * Usa Intl, que traen Node y los navegadores: Temporal todavía no está disponible en Node 24.
  */
 
-const LOCALE = 'es-EC';
+export const LOCALE = 'es-EC';
 const MINUTE_MS = 60_000;
 
 /** Fecha y hora locales, en el formato de <input type="date"> (AAAA-MM-DD) y <input type="time"> (HH:MM). */
@@ -61,6 +61,16 @@ export function formatDate(instant: Date, timeZone: string): string {
 export function formatIsoDate(isoDate: string): string {
   const [year, month, day] = isoDate.split('-');
   return `${day}/${month}/${year}`;
+}
+
+/** «2026-12-01» → «Diciembre 2026»: el mes de una fecha sin hora, que no pasa por zonas horarias. */
+export function formatMonth(isoDate: string): string {
+  const parts = new Intl.DateTimeFormat(LOCALE, { month: 'long', year: 'numeric', timeZone: 'UTC' }).formatToParts(
+    new Date(`${isoDate}T00:00:00Z`),
+  );
+  const month = parts.find((part) => part.type === 'month')?.value ?? '';
+  const year = parts.find((part) => part.type === 'year')?.value ?? '';
+  return `${month.charAt(0).toUpperCase()}${month.slice(1)} ${year}`;
 }
 
 /** «14:30» */

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 const ALIGN_CLASSES = {
   left: 'text-left',
@@ -17,6 +17,9 @@ const HEADER_CORNER_CLASSES =
 // Columna fija a la derecha al desplazar la tabla en horizontal (acciones).
 const STICKY_COLUMN_CLASSES = 'sticky right-0 bg-surface shadow-[inset_1px_0_0_var(--color-line)]';
 
+// Fila de título de un grupo (por ejemplo, «Diciembre 2026» en el reporte).
+const GROUP_HEADER_CLASSES = 'bg-canvas/60 px-4 py-2 text-left text-[13px] font-semibold text-ink/80';
+
 export type Column<Row> = {
   header: string;
   cell: (row: Row) => ReactNode;
@@ -34,10 +37,20 @@ type DataTableProps<Row> = {
   emptyMessage: string;
   /** Pie de la tarjeta, por ejemplo la paginación. */
   footer?: ReactNode;
+  /** Agrupa filas consecutivas con una fila de título cuando cambia el valor (por ejemplo, el mes). */
+  groupBy?: (row: Row) => string;
 };
 
 /** Tabla genérica: cada pantalla define sus columnas y le pasa las filas. */
-export function DataTable<Row>({ caption, columns, rows, getRowKey, emptyMessage, footer }: DataTableProps<Row>) {
+export function DataTable<Row>({
+  caption,
+  columns,
+  rows,
+  getRowKey,
+  emptyMessage,
+  footer,
+  groupBy,
+}: DataTableProps<Row>) {
   return (
     // Alto fijo: todas las grillas y todas las páginas miden lo mismo, y el pie no cambia de lugar
     // aunque la última página tenga pocas filas. Las filas tienen scroll propio, con los encabezados fijos.
@@ -46,7 +59,7 @@ export function DataTable<Row>({ caption, columns, rows, getRowKey, emptyMessage
         {rows.length === 0 ? (
           <p className="flex h-full items-center justify-center p-6 text-sm text-muted">{emptyMessage}</p>
         ) : (
-          <Table caption={caption} columns={columns} rows={rows} getRowKey={getRowKey} />
+          <Table caption={caption} columns={columns} rows={rows} getRowKey={getRowKey} groupBy={groupBy} />
         )}
       </div>
       {footer && <div className="border-t border-line px-4 py-3">{footer}</div>}
@@ -54,9 +67,9 @@ export function DataTable<Row>({ caption, columns, rows, getRowKey, emptyMessage
   );
 }
 
-type TableProps<Row> = Pick<DataTableProps<Row>, 'caption' | 'columns' | 'rows' | 'getRowKey'>;
+type TableProps<Row> = Pick<DataTableProps<Row>, 'caption' | 'columns' | 'rows' | 'getRowKey' | 'groupBy'>;
 
-function Table<Row>({ caption, columns, rows, getRowKey }: TableProps<Row>) {
+function Table<Row>({ caption, columns, rows, getRowKey, groupBy }: TableProps<Row>) {
   const align = (column: Column<Row>) => ALIGN_CLASSES[column.align ?? 'left'];
 
   return (
@@ -76,18 +89,31 @@ function Table<Row>({ caption, columns, rows, getRowKey }: TableProps<Row>) {
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <tr key={getRowKey(row)} className="border-t border-line first:border-t-0">
-            {columns.map((column) => (
-              <td
-                key={column.header}
-                className={`${CELL_CLASSES} ${align(column)} ${column.sticky ? STICKY_COLUMN_CLASSES : ''}`}
-              >
-                {column.cell(row)}
-              </td>
-            ))}
-          </tr>
-        ))}
+        {rows.map((row, index) => {
+          const group = groupBy?.(row);
+          const startsGroup = group !== undefined && (index === 0 || groupBy?.(rows[index - 1]) !== group);
+          return (
+            <Fragment key={getRowKey(row)}>
+              {startsGroup && (
+                <tr className="border-t border-line first:border-t-0">
+                  <th colSpan={columns.length} scope="colgroup" className={GROUP_HEADER_CLASSES}>
+                    {group}
+                  </th>
+                </tr>
+              )}
+              <tr className="border-t border-line first:border-t-0">
+                {columns.map((column) => (
+                  <td
+                    key={column.header}
+                    className={`${CELL_CLASSES} ${align(column)} ${column.sticky ? STICKY_COLUMN_CLASSES : ''}`}
+                  >
+                    {column.cell(row)}
+                  </td>
+                ))}
+              </tr>
+            </Fragment>
+          );
+        })}
       </tbody>
     </table>
   );
