@@ -13,15 +13,10 @@ const UTF8_BOM = '﻿';
  * comillas donde hace falta (por ejemplo, un área con una coma en el nombre).
  */
 export function reportToCsv(rows: readonly ReportRow[]): string {
-  const csv = Papa.unparse(
-    rows.map((row) => ({
-      mes: row.month.slice(0, 7),
-      area: row.area,
-      usuarios: row.people,
-      reservas: row.bookings,
-      horas: row.hours,
-    })),
-    { columns: ['mes', 'area', 'usuarios', 'reservas', 'horas'] },
-  );
+  // Encabezados explícitos: así el archivo los tiene aunque el reporte no tenga filas.
+  const csv = Papa.unparse({
+    fields: ['mes', 'area', 'usuarios', 'reservas', 'horas'],
+    data: rows.map((row) => [row.month.slice(0, 7), row.area, row.people, row.bookings, row.hours]),
+  });
   return `${UTF8_BOM}${csv}`;
 }
