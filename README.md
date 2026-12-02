@@ -2,7 +2,7 @@
 
 Reservas de salas de reuniones para varias empresas. Cada empresa ve solo sus salas, sus personas y sus reservas.
 
-**Demo:** [URL de la demo]
+**Demo:** https://multi-company-room.vercel.app
 Desarrollado por Carolina Díaz.
 
 ## Usuarios de prueba
