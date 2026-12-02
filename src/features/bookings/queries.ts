@@ -11,9 +11,11 @@ export type BookingListItem = {
   startsAt: Date;
   endsAt: Date;
   status: BookingStatus;
+  cancelledAt: Date | null;
 };
 
-const LIST_COLUMNS = 'id, room_id, starts_at, ends_at, status, room:rooms(name), member:members(full_name)';
+const LIST_COLUMNS =
+  'id, room_id, starts_at, ends_at, status, cancelled_at, room:rooms(name), member:members(full_name)';
 
 /**
  * Una página de reservas, de la más nueva a la más vieja. No filtra por empresa ni por usuario:
@@ -40,6 +42,7 @@ export async function listBookings(page: number) {
     startsAt: new Date(row.starts_at),
     endsAt: new Date(row.ends_at),
     status: row.status,
+    cancelledAt: row.cancelled_at ? new Date(row.cancelled_at) : null,
   }));
 
   return { bookings, total: count ?? 0 };

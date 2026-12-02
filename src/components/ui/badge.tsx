@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 
-// Colores de la paleta del mockup. Se suman tonos cuando una pantalla los necesite.
+// Colores de la paleta. Se suman tonos cuando una pantalla los necesite.
 const TONE_CLASSES = {
   success: 'bg-success-soft text-success',
   neutral: 'bg-line text-muted',

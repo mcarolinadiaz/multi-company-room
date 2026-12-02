@@ -5,10 +5,10 @@ import { DateField } from '@/components/ui/date-field';
 import { DialogActions } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
 import { SelectField } from '@/components/ui/select-field';
-import { SubmitButton } from '@/components/ui/submit-button';
+import { InlineSubmitButton, SubmitButton } from '@/components/ui/submit-button';
 import { INITIAL_FORM_STATE, type FormState } from '@/lib/form';
 import { withToast } from '@/lib/form-toast';
-import type { RoomOption } from '@/features/rooms/queries';
+import type { Room } from '@/features/rooms/queries';
 import { BOOKING_FIELDS, BOOKING_STEP_MINUTES, type BookingFieldName } from './schema';
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -22,7 +22,7 @@ const TIME_OPTIONS = Array.from({ length: (24 * 60) / BOOKING_STEP_MINUTES }, (_
 
 type BookingFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
-  rooms: readonly RoomOption[];
+  rooms: readonly Room[];
   /** Hoy en la zona de la empresa (AAAA-MM-DD): el calendario no deja elegir una fecha anterior. */
   minDate: string;
   submitLabel: string;
@@ -35,7 +35,7 @@ type BookingFormProps = {
 
 // Fuera de un modal, los campos en fila. En el modal, dos columnas: sala y fecha ocupan el ancho completo.
 const LAYOUT_CLASSES = {
-  inline: 'grid grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] items-start gap-3',
+  inline: 'form-row',
   dialog: 'grid grid-cols-2 items-start gap-3 [&>:nth-child(-n+2)]:col-span-2',
 } as const;
 
@@ -93,10 +93,7 @@ export function BookingForm({ action, rooms, minDate, submitLabel, pendingLabel,
           </DialogActions>
         </>
       ) : (
-        // El margen iguala el alto de una etiqueta (leading-5 + gap-1.5): el botón queda alineado con los campos.
-        <div className="mt-6.5">
-          <SubmitButton label={submitLabel} pendingLabel={pendingLabel} />
-        </div>
+        <InlineSubmitButton label={submitLabel} pendingLabel={pendingLabel} />
       )}
     </form>
   );

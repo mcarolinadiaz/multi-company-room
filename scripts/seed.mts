@@ -201,7 +201,10 @@ function buildBookings(
             starts_at: startsAt,
             ends_at: `${date}T${pad(hour + duration)}:00:00${utcOffset}`,
             status: cancelled ? 'cancelled' : 'active',
-            ...(cancelled && { cancelled_at: new Date(new Date(startsAt).getTime() - DAY_MS).toISOString() }),
+            // Se canceló el día anterior a la reserva, pero nunca después de hoy.
+            ...(cancelled && {
+              cancelled_at: new Date(Math.min(new Date(startsAt).getTime() - DAY_MS, Date.now())).toISOString(),
+            }),
           });
           hour += duration;
         } else {

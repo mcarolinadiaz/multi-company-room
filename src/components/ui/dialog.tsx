@@ -11,7 +11,7 @@ type DialogProps = {
 
 /**
  * Modal con <dialog> nativo: se abre al montarse, deja el foco adentro y cierra con Escape sin código extra.
- * El fondo queda desenfocado, como en el mockup. Se monta solo cuando hace falta y se desmonta al cerrar.
+ * El fondo queda desenfocado. Se monta solo cuando hace falta y se desmonta al cerrar.
  */
 export function Dialog({ title, onClose, children }: DialogProps) {
   const titleId = useId();

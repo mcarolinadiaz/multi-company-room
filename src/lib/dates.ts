@@ -9,7 +9,7 @@ export const LOCALE = 'es-EC';
 const MINUTE_MS = 60_000;
 
 /** Fecha y hora locales, en el formato de <input type="date"> (AAAA-MM-DD) y <input type="time"> (HH:MM). */
-export type ZonedDateTime = { date: string; time: string };
+type ZonedDateTime = { date: string; time: string };
 
 /** Diferencia con UTC, en minutos, de la zona horaria en ese instante. Guayaquil: -300. */
 function offsetMinutes(instant: Date, timeZone: string): number {

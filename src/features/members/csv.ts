@@ -4,7 +4,7 @@ import Papa from 'papaparse';
 /** Columnas del CSV, con los nombres que espera la función import_members de la base. */
 export const CSV_COLUMNS = ['nombre', 'correo', 'area'] as const;
 
-export type CsvMember = Record<(typeof CSV_COLUMNS)[number], string>;
+type CsvMember = Record<(typeof CSV_COLUMNS)[number], string>;
 
 /** «Área » → «area»: los encabezados se comparan sin mayúsculas, tildes ni espacios de más. */
 function normalizeHeader(header: string): string {

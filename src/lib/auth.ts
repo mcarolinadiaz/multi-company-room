@@ -39,7 +39,7 @@ export const getCurrentMember = cache(async (): Promise<CurrentMember | null> =>
   };
 });
 
-export type HomeLink = { href: string; label: string };
+type HomeLink = { href: string; label: string };
 
 /** Pantalla de inicio que le corresponde a cada uno. Los dos roles empiezan en reservas. */
 export function homeFor(member: CurrentMember | null): HomeLink {

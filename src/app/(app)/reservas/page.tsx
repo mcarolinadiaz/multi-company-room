@@ -10,14 +10,14 @@ import { listRooms } from '@/features/rooms/queries';
 import { requireMember } from '@/lib/auth';
 import { BOOKINGS_TITLES, ROLES, ROUTES } from '@/lib/constants';
 import { utcToZoned } from '@/lib/dates';
-import { PAGE_SIZE, pageHref, parsePage } from '@/lib/pagination';
+import { parsePage } from '@/lib/pagination';
 
 export async function generateMetadata(): Promise<Metadata> {
   const member = await requireMember();
   return { title: BOOKINGS_TITLES[member.role] };
 }
 
-/** Una sola página para los dos roles (pantallas 2 y 7 del mockup): la RLS decide qué reservas vuelven. */
+/** Una sola página para los dos roles (reservas de la empresa o propias): la RLS decide qué reservas vuelven. */
 export default async function BookingsPage({ searchParams }: PageProps<'/reservas'>) {
   const member = await requireMember();
   const page = parsePage(await searchParams);
@@ -48,16 +48,7 @@ export default async function BookingsPage({ searchParams }: PageProps<'/reserva
         now={now}
         rooms={rooms}
         minDate={minDate}
-        footer={
-          total > 0 && (
-            <Pagination
-              page={page}
-              pageSize={PAGE_SIZE}
-              total={total}
-              hrefFor={(target) => pageHref(ROUTES.bookings, target)}
-            />
-          )
-        }
+        footer={<Pagination route={ROUTES.bookings} page={page} total={total} />}
       />
     </>
   );

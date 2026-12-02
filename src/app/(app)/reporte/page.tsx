@@ -9,7 +9,7 @@ import { ROUTES } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'Reporte de ocupación' };
 
-/** Pantalla Reporte del mockup: solo el admin (un colaborador vuelve a sus reservas). */
+/** Reporte de ocupación: solo el admin (un colaborador vuelve a sus reservas). */
 export default async function ReportPage() {
   await requireAdmin();
   const rows = await getOccupancyReport();
@@ -21,7 +21,7 @@ export default async function ReportPage() {
         description="Reservas activas por área y por mes."
         actions={
           // Link y no botón: la descarga la hace el navegador desde el route handler, sin JavaScript.
-          <a href={`${ROUTES.report}/csv`} download className="btn btn-primary">
+          <a href={ROUTES.reportCsv} download className="btn btn-primary">
             <Icon name="download" />
             Exportar CSV
           </a>

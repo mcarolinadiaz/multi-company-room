@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-/* Paleta del mockup. Tailwind genera utilidades con estos nombres (bg-canvas, text-muted…). */
+/* Paleta de la app. Tailwind genera utilidades con estos nombres (bg-canvas, text-muted…). */
 @theme {
   --color-canvas: #eef1f8;
   --color-surface: #ffffff;
@@ -51,6 +51,37 @@
     @apply border-danger bg-danger text-white;
   }
 
+  /*
+   * Fila de campos con el botón al final (nueva reserva, nueva sala). Los campos se acomodan de a varios por
+   * línea según el ancho. El botón va solo en su propia línea, centrado, salvo que el formulario sea lo bastante
+   * ancho para que todo entre en una sola fila: así nunca queda al lado de solo algunos campos.
+   */
+  .form-row {
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: --spacing(3);
+  }
+  .form-row > * {
+    flex: 999 1 10rem;
+    min-width: 0;
+  }
+  .form-row > .form-row-submit {
+    display: flex;
+    flex: 1 0 100%;
+    justify-content: center;
+    margin-top: --spacing(2);
+  }
+  /* 50rem: cuatro campos de 10rem, los espacios entre ellos y el botón. */
+  @container (min-width: 50rem) {
+    .form-row > .form-row-submit {
+      flex: 0 0 auto;
+      /* Iguala el alto de una etiqueta (leading-5 + gap-1.5): el botón queda alineado con los campos. */
+      margin-top: --spacing(6.5);
+    }
+  }
+
   .nav-link {
     @apply flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm text-sidebar-text hover:text-white;
   }
@@ -65,7 +96,8 @@
     height: 10px;
   }
   .table-scroll::-webkit-scrollbar-track {
-    background: transparent;
+    /* Fondo de la tarjeta, no transparente: si no, se ve el contenido que pasa por debajo de la barra. */
+    background: var(--color-surface);
   }
   .table-scroll::-webkit-scrollbar-track:vertical {
     margin-top: 2.75rem; /* alto de los encabezados (py-3 + text-sm): la barra no los tapa */

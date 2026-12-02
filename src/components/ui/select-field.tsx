@@ -4,7 +4,7 @@ import type { SelectHTMLAttributes } from 'react';
 import { FieldShell } from './field-shell';
 import { useFieldValidation } from './use-field-validation';
 
-export type SelectOption = { value: string; label: string };
+type SelectOption = { value: string; label: string };
 
 type SelectFieldProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'id' | 'onInvalid' | 'onChange'> & {
   label: string;

@@ -1,12 +1,12 @@
 export const APP_NAME = 'Salas';
 
 export const ROUTES = {
-  home: '/',
   login: '/login',
   bookings: '/reservas',
   rooms: '/salas',
   members: '/usuarios',
   report: '/reporte',
+  reportCsv: '/reporte/csv',
 } as const;
 
 export const PUBLIC_ROUTES: readonly string[] = [ROUTES.login];

@@ -68,7 +68,7 @@ function DateFieldControl({ label, name, min, defaultValue }: DateFieldProps) {
   }
 
   return (
-    <FieldShell label={label} controlId={id} error="" errorId="">
+    <FieldShell label={label} controlId={id}>
       <button
         id={id}
         type="button"

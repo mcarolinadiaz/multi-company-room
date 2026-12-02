@@ -12,7 +12,7 @@ const COLUMNS: Column<ReportRow>[] = [
   { header: 'Horas reservadas', align: 'center', cell: (row) => hoursFormat.format(row.hours) },
 ];
 
-/** Una fila de título por mes («Diciembre 2026») y debajo sus áreas, como en el mockup. */
+/** Una fila de título por mes («Diciembre 2026») y debajo sus áreas. */
 export function ReportTable({ rows }: { rows: readonly ReportRow[] }) {
   return (
     <DataTable

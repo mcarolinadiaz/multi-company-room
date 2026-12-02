@@ -51,18 +51,23 @@ export function DataTable<Row>({
   footer,
   groupBy,
 }: DataTableProps<Row>) {
+  // Sin filas no hay nada que paginar: no se muestra el pie.
+  const showFooter = Boolean(footer) && rows.length > 0;
+
   return (
-    // Alto fijo: todas las grillas y todas las páginas miden lo mismo, y el pie no cambia de lugar
-    // aunque la última página tenga pocas filas. Las filas tienen scroll propio, con los encabezados fijos.
-    <div className="card flex h-[70dvh] flex-col overflow-hidden p-0">
-      <div className="table-scroll min-h-0 flex-1 overflow-auto">
+    // Con paginación (pie), alto fijo: todas las páginas miden lo mismo y el pie no cambia de lugar aunque
+    // la última tenga pocas filas. Sin paginación, la grilla mide lo que su contenido, con el mismo tope.
+    // Las filas tienen scroll propio, con los encabezados fijos.
+    <div className={`card flex flex-col overflow-hidden p-0 ${showFooter ? 'h-[70dvh]' : 'max-h-[70dvh]'}`}>
+      {/* La key cambia con la primera fila: al pasar de página, las filas vuelven a mostrarse desde arriba. */}
+      <div key={rows[0] ? getRowKey(rows[0]) : 'empty'} className="table-scroll min-h-0 flex-1 overflow-auto">
         {rows.length === 0 ? (
           <p className="flex h-full items-center justify-center p-6 text-sm text-muted">{emptyMessage}</p>
         ) : (
           <Table caption={caption} columns={columns} rows={rows} getRowKey={getRowKey} groupBy={groupBy} />
         )}
       </div>
-      {footer && <div className="border-t border-line px-4 py-3">{footer}</div>}
+      {showFooter && <div className="border-t border-line px-4 py-3">{footer}</div>}
     </div>
   );
 }

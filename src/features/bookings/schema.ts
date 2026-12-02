@@ -17,7 +17,8 @@ export const BOOKING_STEP_MINUTES = 15;
 // Igual que la restricción bookings_valid_range de la base: la app avisa antes, la base lo garantiza.
 const MINUTE_MS = 60 * 1000;
 const MIN_DURATION_MS = BOOKING_STEP_MINUTES * MINUTE_MS;
-const MAX_DURATION_MS = 12 * 60 * MINUTE_MS;
+const MAX_DURATION_HOURS = 12;
+const MAX_DURATION_MS = MAX_DURATION_HOURS * 60 * MINUTE_MS;
 
 /** «HH:MM» con minutos múltiplos del intervalo. */
 const steppedTime = (error: string) =>
@@ -52,10 +53,10 @@ export function bookingSchema(timeZone: string, now: Date, kind: 'create' | 'upd
         error: 'La hora de fin debe ser posterior a la de inicio.',
       })
       .refine((booking) => durationMs(booking) >= MIN_DURATION_MS, {
-        error: 'La reserva debe durar al menos 15 minutos.',
+        error: `La reserva debe durar al menos ${BOOKING_STEP_MINUTES} minutos.`,
       })
       .refine((booking) => durationMs(booking) <= MAX_DURATION_MS, {
-        error: 'La reserva no puede superar las 12 horas.',
+        error: `La reserva no puede superar las ${MAX_DURATION_HOURS} horas.`,
       })
       // Al modificar, la reserva puede estar en curso (por ejemplo, para extenderla si la reunión se alarga):
       // alcanza con que termine en el futuro.

@@ -2,7 +2,7 @@
 
 import { useActionState } from 'react';
 import { Field } from '@/components/ui/field';
-import { SubmitButton } from '@/components/ui/submit-button';
+import { InlineSubmitButton } from '@/components/ui/submit-button';
 import { INITIAL_FORM_STATE } from '@/lib/form';
 import { withToast } from '@/lib/form-toast';
 import { createRoom } from './actions';
@@ -10,12 +10,12 @@ import { ROOM_FIELDS, ROOM_LIMITS } from './schema';
 
 const createRoomWithToast = withToast(createRoom);
 
-/** Alta de una sala (pantalla Salas del mockup). */
+/** Alta de una sala. */
 export function RoomForm() {
   const [state, formAction] = useActionState(createRoomWithToast, INITIAL_FORM_STATE);
 
   return (
-    <form action={formAction} className="grid grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] items-start gap-3">
+    <form action={formAction} className="form-row">
       <Field
         label="Nombre"
         name={ROOM_FIELDS.name}
@@ -33,10 +33,7 @@ export function RoomForm() {
         defaultValue={state.values?.[ROOM_FIELDS.capacity]}
         required
       />
-      {/* El margen iguala el alto de una etiqueta (leading-5 + gap-1.5): el botón queda alineado con los campos. */}
-      <div className="mt-6.5">
-        <SubmitButton label="Crear sala" pendingLabel="Creando…" />
-      </div>
+      <InlineSubmitButton label="Crear sala" pendingLabel="Creando…" />
     </form>
   );
 }

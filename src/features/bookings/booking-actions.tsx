@@ -3,10 +3,11 @@
 import { useActionState, useMemo, useState } from 'react';
 import { Dialog, DialogActions } from '@/components/ui/dialog';
 import { FormAlert } from '@/components/ui/form-alert';
+import { Icon } from '@/components/ui/icon';
 import { SubmitButton } from '@/components/ui/submit-button';
 import { INITIAL_FORM_STATE } from '@/lib/form';
 import { withToast } from '@/lib/form-toast';
-import type { RoomOption } from '@/features/rooms/queries';
+import type { Room } from '@/features/rooms/queries';
 import { cancelBooking, updateBooking } from './actions';
 import { BookingForm } from './booking-form';
 import type { BookingFieldName } from './schema';
@@ -22,11 +23,12 @@ export type EditableBooking = {
 
 type BookingActionsProps = {
   booking: EditableBooking;
-  rooms: readonly RoomOption[];
+  rooms: readonly Room[];
   minDate: string;
 };
 
-const ROW_BUTTON_CLASSES = 'btn h-8 px-3 text-[13px]';
+// Botones cuadrados solo con ícono: el texto va en aria-label (lectores de pantalla) y title (al pasar el mouse).
+const ROW_BUTTON_CLASSES = 'btn size-8 p-0';
 
 /** Botones de una reserva activa. El modal se crea al tocar el botón, no uno oculto por fila. */
 export function BookingActions({ booking, rooms, minDate }: BookingActionsProps) {
@@ -34,12 +36,26 @@ export function BookingActions({ booking, rooms, minDate }: BookingActionsProps)
   const close = () => setOpen(null);
 
   return (
-    <div className="flex justify-end gap-2">
-      <button type="button" className={ROW_BUTTON_CLASSES} onClick={() => setOpen('edit')}>
-        Modificar
+    // -my-1.5: los botones (32 px) ocupan el alto de una línea de texto (20 px) y se extienden sobre el padding
+    // de la celda. Así la fila mide lo mismo con botones o sin ellos (finalizadas y canceladas).
+    <div className="-my-1.5 flex justify-end gap-2">
+      <button
+        type="button"
+        className={ROW_BUTTON_CLASSES}
+        onClick={() => setOpen('edit')}
+        aria-label="Modificar reserva"
+        title="Modificar"
+      >
+        <Icon name="pencil" size={16} />
       </button>
-      <button type="button" className={`${ROW_BUTTON_CLASSES} text-danger`} onClick={() => setOpen('cancel')}>
-        Cancelar
+      <button
+        type="button"
+        className={`${ROW_BUTTON_CLASSES} text-danger`}
+        onClick={() => setOpen('cancel')}
+        aria-label="Cancelar reserva"
+        title="Cancelar"
+      >
+        <Icon name="close" size={16} />
       </button>
 
       {open === 'edit' && (

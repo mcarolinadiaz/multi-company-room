@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 type PageHeaderProps = {
   title: string;
   description?: string;
-  /** Botones a la derecha del título, por ejemplo «Exportar CSV». */
+  /** Botones del encabezado, por ejemplo «Exportar CSV». */
   actions?: ReactNode;
 };
 
@@ -14,7 +14,8 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
         <h1 className="text-[28px] font-semibold">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted">{description}</p>}
       </div>
-      {actions}
+      {/* En mobile los botones van debajo del título, centrados; desde md, a la derecha. */}
+      {actions && <div className="flex w-full justify-center md:w-auto">{actions}</div>}
     </header>
   );
 }

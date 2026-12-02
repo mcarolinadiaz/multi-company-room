@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { DataTable, type Column } from '@/components/ui/data-table';
 import { formatDate, formatTime, utcToZoned } from '@/lib/dates';
-import type { RoomOption } from '@/features/rooms/queries';
+import type { Room } from '@/features/rooms/queries';
 import { BookingActions, type EditableBooking } from './booking-actions';
 import { DISPLAY_STATUS, displayStatus, type DisplayStatus } from './display-status';
 import type { BookingListItem } from './queries';
@@ -22,7 +22,7 @@ type BookingsTableProps = {
   /** Hora de referencia para saber qué reservas ya terminaron; la misma para toda la página. */
   now: Date;
   /** Para el formulario de modificar: salas de la empresa y primer día elegible (AAAA-MM-DD). */
-  rooms: readonly RoomOption[];
+  rooms: readonly Room[];
   minDate: string;
   footer?: ReactNode;
 };
@@ -41,10 +41,18 @@ export function BookingsTable({ bookings, timeZone, showMember, now, rooms, minD
     },
     {
       header: 'Estado',
-      // La cancelada sigue en la lista, con su estado.
+      // La cancelada sigue en la lista, con su estado y la fecha en que se canceló.
       cell: (booking) => {
         const { label, tone } = STATUS_BADGES[displayStatus(booking, now)];
-        return <Badge tone={tone}>{label}</Badge>;
+        return (
+          // En la misma línea que la etiqueta: la fila de una cancelada mide igual que las demás.
+          <div className="flex items-center gap-2">
+            <Badge tone={tone}>{label}</Badge>
+            {booking.cancelledAt && (
+              <span className="text-xs text-muted">el {formatDate(booking.cancelledAt, timeZone)}</span>
+            )}
+          </div>
+        );
       },
     },
     {

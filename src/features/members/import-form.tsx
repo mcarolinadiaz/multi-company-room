@@ -13,7 +13,7 @@ const importWithToast = withToast(importMembers, { errors: 'inline' });
 
 const INITIAL_STATE: ImportState = {};
 
-/** Carga masiva por CSV (pantalla Usuarios del mockup). */
+/** Carga masiva de usuarios por CSV. */
 export function ImportForm() {
   const [state, formAction] = useActionState(importWithToast, INITIAL_STATE);
   const [fileName, setFileName] = useState('');
@@ -21,7 +21,7 @@ export function ImportForm() {
   return (
     // React vacía el formulario después de cada envío; onReset limpia también el nombre que se muestra.
     <form action={formAction} onReset={() => setFileName('')} className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-center gap-3">
         <label className="flex min-w-0 flex-[1_1_20rem] cursor-pointer flex-col items-center gap-1.5 rounded-xl border-[1.5px] border-dashed border-field bg-canvas/50 px-4 py-4.5 text-center has-focus-visible:border-accent">
           <span className="text-accent">
             <Icon name="upload" size={26} />

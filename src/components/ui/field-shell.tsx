@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 type FieldShellProps = {
   label: string;
   controlId: string;
-  error: string;
-  errorId: string;
+  /** Mensaje debajo del control; los campos sin validación propia (como DateField) no lo pasan. */
+  error?: string;
+  errorId?: string;
   children: ReactNode;
 };
 
