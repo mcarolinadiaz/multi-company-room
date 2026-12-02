@@ -39,7 +39,14 @@ export function BookingsTable({ bookings, timeZone, showMember, now, rooms, minD
       align: 'center',
       cell: (booking) => `${formatTime(booking.startsAt, timeZone)} - ${formatTime(booking.endsAt, timeZone)}`,
     },
-    { header: 'Estado', cell: (booking) => <StatusCell booking={booking} timeZone={timeZone} now={now} /> },
+    {
+      header: 'Estado',
+      // La cancelada sigue en la lista, con su estado.
+      cell: (booking) => {
+        const { label, tone } = STATUS_BADGES[displayStatus(booking, now)];
+        return <Badge tone={tone}>{label}</Badge>;
+      },
+    },
     {
       header: 'Acciones',
       align: 'right',
@@ -79,21 +86,4 @@ function toEditable(booking: BookingListItem, timeZone: string): EditableBooking
       [BOOKING_FIELDS.end]: end.time,
     },
   };
-}
-
-/** La cancelada sigue en la lista, con la fecha en que se canceló. */
-function StatusCell({ booking, timeZone, now }: { booking: BookingListItem; timeZone: string; now: Date }) {
-  const status = displayStatus(booking, now);
-  const { label, tone } = STATUS_BADGES[status];
-
-  return (
-    <div className="flex flex-col items-start gap-1">
-      <Badge tone={tone}>{label}</Badge>
-      {status === DISPLAY_STATUS.cancelled && booking.cancelledAt && (
-        <span className="text-xs text-muted">
-          el {formatDate(booking.cancelledAt, timeZone)}, {formatTime(booking.cancelledAt, timeZone)}
-        </span>
-      )}
-    </div>
-  );
 }
