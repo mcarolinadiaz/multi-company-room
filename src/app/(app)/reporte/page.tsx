@@ -9,7 +9,7 @@ import { ROUTES } from '@/lib/constants';
 
 export const metadata: Metadata = { title: 'Reporte de ocupación' };
 
-/** Reporte de ocupación: solo el admin (un colaborador vuelve a sus reservas). */
+/** Reporte de ocupación y su exportación a CSV: solo el admin (un colaborador vuelve a sus reservas). */
 export default async function ReportPage() {
   await requireAdmin();
   const rows = await getOccupancyReport();

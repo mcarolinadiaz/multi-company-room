@@ -1,6 +1,6 @@
 # Salas
 
-Reservas de salas de reuniones para varias empresas. Cada empresa ve solo sus salas, sus personas y sus reservas.
+Aplicación web multiempresa para reservar salas de reuniones. Varias empresas comparten la misma base de datos, pero cada una ve solo sus salas, sus personas y sus reservas. El aislamiento lo garantiza la base de datos con Row Level Security, no solo la interfaz.
 
 **Demo:** https://multi-company-room.vercel.app
 Desarrollado por Carolina Díaz.
@@ -55,16 +55,16 @@ La contraseña de la demo está disponible a pedido.
 
 ## Funcionalidades y cómo se resuelven
 
-| Funcionalidad              | Cómo se resuelve                                                                                                                                                                                    |
-| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Multiempresa               | Tabla `companies`. Todas las tablas llevan `company_id`, que completa la base con la sesión (el navegador nunca lo envía).                                                                          |
-| Aislamiento entre empresas | Row Level Security en todas las tablas. Las FK compuestas `(id, company_id)` impiden reservar una sala o asignar una persona de otra empresa.                                                       |
-| Roles                      | Políticas RLS por rol. Permisos por columna (`GRANT`): por ejemplo, nadie puede cambiarse el rol. Las pantallas de administrador además lo verifican en el servidor.                                |
-| Reservas con historial     | Cancelar no borra: cambia el estado y la base guarda la fecha, que la grilla muestra debajo de «Cancelada». Un trigger impide modificar una reserva cancelada. Nadie puede borrar reservas.         |
-| Sin conflictos de horario  | Restricción `EXCLUDE` con un índice GiST sobre sala y horario de las reservas activas. Rechaza solapamientos incluso con dos pedidos simultáneos; los horarios contiguos (10–11 y 11–12) no chocan. |
-| Carga masiva atómica (CSV) | La función `import_members` valida todas las filas y las inserta en una sola transacción: si una fila tiene errores, no se guarda ninguna y se informan todos los errores con su número de fila.    |
-| Reporte de ocupación       | La función `occupancy_report` agrupa las áreas con menos de 5 personas en «Otras áreas», así no se puede identificar a nadie.                                                                       |
-| Exportación del reporte    | `/reporte/csv` descarga el mismo reporte en CSV.                                                                                                                                                    |
+| Funcionalidad                       | Cómo se resuelve                                                                                                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Multiempresa                        | Tabla `companies`. Todas las tablas llevan `company_id`, que completa la base con la sesión (el navegador nunca lo envía).                                                                          |
+| Aislamiento entre empresas          | Row Level Security en todas las tablas. Las FK compuestas `(id, company_id)` impiden reservar una sala o asignar una persona de otra empresa.                                                       |
+| Roles (administrador y colaborador) | Políticas RLS por rol. Permisos por columna (`GRANT`): por ejemplo, nadie puede cambiarse el rol. Las pantallas de administrador además lo verifican en el servidor.                                |
+| Reservas con historial              | Cancelar no borra: cambia el estado y la base guarda la fecha, que la grilla muestra debajo de «Cancelada». Un trigger impide modificar una reserva cancelada. Nadie puede borrar reservas.         |
+| Sin conflictos de horario           | Restricción `EXCLUDE` con un índice GiST sobre sala y horario de las reservas activas. Rechaza solapamientos incluso con dos pedidos simultáneos; los horarios contiguos (10–11 y 11–12) no chocan. |
+| Carga masiva atómica por CSV        | La función `import_members` valida todas las filas y las inserta en una sola transacción: si una fila tiene errores, no se guarda ninguna y se informan todos los errores con su número de fila.    |
+| Reporte de ocupación anónimo        | La función `occupancy_report` agrupa las áreas con menos de 5 personas en «Otras áreas», así no se puede identificar a nadie.                                                                       |
+| Exportación del reporte             | `/reporte/csv` descarga el mismo reporte en CSV.                                                                                                                                                    |
 
 El código de la base está en `supabase/migrations/`.
 
